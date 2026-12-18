@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mooli&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1030; --card:#161d52; --card2:#1f2766; --ink:#f4f6ff; --soft:#b9c3ff;
+  --accent:#ffd166; --pink:#ff7eb6; --teal:#5eead4; --blue:#7aa2ff; --bad:#ff9b8a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; font-family:'Mooli',Verdana,serif; font-weight:400; font-size:17px; line-height:1.55;
+  color:var(--ink); min-height:100vh; padding-bottom:96px;
+  background:radial-gradient(1200px 700px at 75% -10%,#2d3282 0,#0b1030 62%) fixed,#0b1030;
+}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.top,main,.nav{position:relative;z-index:1}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;max-width:760px;margin:0 auto}
+.logo{font-size:20px;color:var(--accent)}
+.pill{background:var(--card2);border:2px solid var(--accent);border-radius:999px;padding:4px 14px;font-size:16px}
+main{max-width:760px;margin:0 auto;padding:0 16px}
+.view{display:none;animation:fade .35s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1,h2,h3{font-weight:400;margin:.2em 0 .3em;line-height:1.2}
+h1{font-size:32px;color:var(--accent)}
+h2{font-size:26px;color:var(--accent)}
+h3{font-size:20px;color:var(--teal)}
+p{margin:.4em 0}
+.card{background:var(--card);border:2px solid #2c3690;border-radius:20px;padding:16px;margin:14px 0}
+.hint{color:var(--soft);font-size:16px}
+.btn{font:inherit;border:0;border-radius:999px;padding:11px 20px;min-height:46px;background:var(--accent);color:#1b1440;cursor:pointer;font-size:17px}
+.btn.alt{background:var(--card2);color:var(--ink);border:2px solid var(--blue)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.center{justify-content:center;text-align:center}
+
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#0d1340ee;border-top:2px solid #2c3690;backdrop-filter:blur(6px)}
+.nav-in{max-width:760px;margin:0 auto;display:flex}
+.nav button{flex:1;font:inherit;background:none;border:0;color:var(--soft);padding:8px 2px 10px;cursor:pointer;min-height:60px;font-size:13px}
+.nav button .ic{display:block;font-size:24px;line-height:1.2}
+.nav button[aria-current="true"]{color:var(--accent);background:#1f2766}
+
+/* home */
+.hero{text-align:center;padding:10px 0}
+.hero .big{font-size:64px;animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px) rotate(4deg)}}
+input[type=text],input[type=number]{font:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--blue);background:#0d1340;color:var(--ink);min-height:46px;max-width:100%}
+.missions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mission{font:inherit;text-align:left;background:var(--card2);color:var(--ink);border:2px solid #3a47b8;border-radius:18px;padding:14px;cursor:pointer}
+.mission .ic{font-size:34px;display:block}
+.mission small{display:block;color:var(--soft);font-size:15px;line-height:1.35}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.badge{background:#0d1340;border:2px dashed #3a47b8;border-radius:16px;padding:10px;text-align:center;opacity:.55;font-size:15px;line-height:1.3}
+.badge.on{opacity:1;border:2px solid var(--accent);background:#2a2a6a}
+.badge .ic{font-size:32px;display:block;filter:grayscale(1)}
+.badge.on .ic{filter:none}
+
+/* planets */
+#orbit{width:100%;max-width:440px;display:block;margin:0 auto;touch-action:manipulation}
+.pbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.pbtn{font:inherit;font-size:15px;display:flex;align-items:center;gap:6px;background:var(--card2);color:var(--ink);border:2px solid #3a47b8;border-radius:999px;padding:6px 12px 6px 8px;min-height:42px;cursor:pointer}
+.pbtn[aria-pressed="true"]{border-color:var(--accent);background:#34357e}
+.pbtn .dot{width:20px;height:20px;border-radius:50%}
+.pbtn .seen{color:var(--teal)}
+.pbig{position:relative;flex:none;width:92px;height:92px;border-radius:50%;box-shadow:inset -14px -10px 24px #0007,0 0 30px #ffffff22}
+.pbig.ring::after{content:'';position:absolute;left:-34%;right:-34%;top:38%;height:24%;border:6px solid #f2dca0cc;border-radius:50%;transform:rotate(-16deg)}
+.phead{display:flex;gap:18px;align-items:center;padding:6px 8px 6px 4px}
+.tag{display:inline-block;background:#0d1340;border:1px solid var(--blue);border-radius:999px;padding:0 10px;font-size:14px;color:var(--soft)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:#0d1340;border-radius:14px;padding:8px 12px}
+.stat small{display:block;color:var(--soft);font-size:14px}
+.fun{background:#2a2a6a;border-left:6px solid var(--pink);border-radius:12px;padding:10px 14px;margin-top:12px}
+
+/* sky */
+.skybox{background:radial-gradient(circle at 50% 40%,#18206a,#080c2a);border:2px solid #2c3690;border-radius:20px;overflow:hidden}
+#skysvg{width:100%;display:block;touch-action:manipulation}
+#skysvg text{font-family:'Mooli',Verdana,serif;font-weight:400}
+.pulse{animation:ring 1.2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.2);opacity:0}}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ln{stroke-dasharray:200;stroke-dashoffset:200;animation:draw .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* star life */
+.stage{position:relative;overflow:hidden;border-radius:20px;border:2px solid #2c3690;background:radial-gradient(circle,#10185a,#05071c);max-width:420px;margin:0 auto;aspect-ratio:1/1}
+.stage svg{width:100%;height:100%;display:block}
+.stage .tr{transition:transform .9s cubic-bezier(.3,.9,.3,1),opacity .8s}
+.stage #core,.stage #halo{transform-box:fill-box;transform-origin:center}
+.stage.rumble svg{animation:rumble .12s infinite}
+@keyframes rumble{25%{transform:translate(2px,-2px)}75%{transform:translate(-2px,2px)}}
+.stage.shake{animation:shake .12s 8}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.spark{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;pointer-events:none}
+.pulsing{animation:beat .8s ease-in-out infinite}
+@keyframes beat{50%{filter:brightness(1.8)}}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.dots i{width:12px;height:12px;border-radius:50%;background:#2c3690}
+.dots i.on{background:var(--accent)}
+.seg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#1b1440;border-color:var(--accent)}
+
+/* weight */
+.wrow{display:grid;grid-template-columns:34px 92px 1fr;gap:10px;align-items:center;margin:8px 0}
+.wrow .bar{background:#0d1340;border-radius:999px;height:30px;position:relative;overflow:hidden}
+.wrow .bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;transition:width .5s}
+.wrow .bar span{position:absolute;right:10px;top:2px;font-size:16px;text-shadow:0 1px 3px #000}
+.wdot{width:30px;height:30px;border-radius:50%}
+
+/* quiz */
+.opt{display:block;width:100%;text-align:left;font:inherit;background:var(--card2);color:var(--ink);border:2px solid #3a47b8;border-radius:16px;padding:12px 14px;margin:8px 0;cursor:pointer;min-height:48px}
+.opt.right{background:#14532d;border-color:#4ade80}
+.opt.wrong{background:#5b1f2a;border-color:var(--bad)}
+.qbar{height:10px;background:#0d1340;border-radius:999px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--teal);transition:width .4s}
+
+#toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-250%);visibility:hidden;z-index:50;background:var(--accent);color:#1b1440;border-radius:18px;padding:10px 18px;max-width:90vw;text-align:center;transition:transform .45s cubic-bezier(.3,1.4,.5,1),visibility 0s .45s;box-shadow:0 8px 24px #0008}
+#toast.show{transform:translate(-50%,0);visibility:visible;transition:transform .45s cubic-bezier(.3,1.4,.5,1),visibility 0s}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+@media (min-width:600px){ body{font-size:18px} .nav button{font-size:15px} }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<header class="top">
+  <div class="logo">🚀 Space Explorer</div>
+  <div class="pill" id="starCount" aria-live="polite">⭐ 0 / 5</div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="view active" aria-label="Home">
+  <div class="hero">
+    <div class="big" aria-hidden="true">🪐</div>
+    <h1 id="hello">Welcome, Space Explorer!</h1>
+    <p class="hint">Ready to blast off? Type your explorer name (or skip it).</p>
+    <div class="row center">
+      <input type="text" id="nameIn" maxlength="20" placeholder="Your explorer name" aria-label="Your explorer name">
+      <button class="btn" id="nameBtn">Blast off! 🚀</button>
+    </div>
+  </div>
+
+  <h2>Pick a mission</h2>
+  <div class="missions">
+    <button class="mission" data-go="planets"><span class="ic">🪐</span>Planet Tour<small>Visit all 8 planets</small></button>
+    <button class="mission" data-go="sky"><span class="ic">✨</span>Connect the Stars<small>Draw constellations</small></button>
+    <button class="mission" data-go="boom"><span class="ic">💥</span>Star Life &amp; Supernova<small>Make a star explode!</small></button>
+    <button class="mission" data-go="weight"><span class="ic">⚖️</span>Weigh Yourself<small>On the Moon, Mars &amp; more</small></button>
+    <button class="mission" data-go="quiz" style="grid-column:1/-1"><span class="ic">🧠</span>Space Quiz<small>Test your space brain</small></button>
+  </div>
+
+  <div class="card">
+    <h3>🌟 Did you know?</h3>
+    <p id="fact"></p>
+    <button class="btn alt" id="factBtn">Another one!</button>
+  </div>
+
+  <h2>Your badges</h2>
+  <div class="badges" id="badges"></div>
+</section>
+
+<!-- PLANETS -->
+<section id="planets" class="view" aria-label="Planets">
+  <h2>🪐 Planet Tour</h2>
+  <p class="hint">Tap a planet to visit it. Visit all 8 to earn a badge! (Sizes and distances aren't to scale, and the planets are zooming way faster than real life.)</p>
+  <svg id="orbit" viewBox="-180 -180 360 360" role="img" aria-label="Moving diagram of the solar system"></svg>
+  <div class="row center"><button class="btn alt" id="orbitPause">⏸ Pause</button></div>
+  <div class="pbtns" id="pbtns"></div>
+  <div class="card" id="pcard" aria-live="polite"></div>
+</section>
+
+<!-- SKY -->
+<section id="sky" class="view" aria-label="Constellations">
+  <h2>✨ Connect the Stars</h2>
+  <p class="hint">Constellations are pictures people drew by connecting stars. Tap the stars in number order to draw one!</p>
+  <div class="seg" id="skyBtns"></div>
+  <div class="skybox"><svg id="skysvg" viewBox="0 0 100 100" role="img" aria-label="Star map"></svg></div>
+  <p id="skystat" class="center hint" style="text-align:center" aria-live="polite"></p>
+  <div class="row center"><button class="btn alt" id="skyReset">↺ Start over</button></div>
+  <div class="card" id="skyinfo" hidden></div>
+</section>
+
+<!-- BOOM -->
+<section id="boom" class="view" aria-label="Star life and supernova">
+  <h2>💥 Star Life &amp; Supernova</h2>
+  <p class="hint">Every star is born, lives, and dies. Pick a kind of star and follow its story!</p>
+  <div class="seg" id="lifeKinds">
+    <button class="btn alt" data-k="small" aria-pressed="true">🌞 A star like our Sun</button>
+    <button class="btn alt" data-k="big" aria-pressed="false">🌟 A giant star</button>
+  </div>
+  <div class="stage" id="stage">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="cg"><stop id="cg1" offset="0" stop-color="#fff"/><stop id="cg2" offset="1" stop-color="#ffc233"/></radialGradient>
+        <radialGradient id="hg"><stop id="hg1" offset="0" stop-color="#ffc233" stop-opacity=".65"/><stop id="hg2" offset="1" stop-color="#ffc233" stop-opacity="0"/></radialGradient>
+        <filter id="nb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+        <filter id="pb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+      </defs>
+      <g id="neb" class="tr" filter="url(#nb)" opacity="0">
+        <circle cx="78" cy="92" r="42" fill="#ff7eb6" opacity=".65"/>
+        <circle cx="124" cy="96" r="40" fill="#7a5cff" opacity=".65"/>
+        <circle cx="100" cy="68" r="34" fill="#5eead4" opacity=".5"/>
+        <circle cx="94" cy="124" r="38" fill="#ffd166" opacity=".4"/>
+        <circle cx="118" cy="126" r="30" fill="#ff7eb6" opacity=".45"/>
+      </g>
+      <g id="pn" class="tr" filter="url(#pb)" opacity="0">
+        <circle cx="100" cy="100" r="56" fill="none" stroke="#5eead4" stroke-width="14"/>
+        <circle cx="100" cy="100" r="40" fill="none" stroke="#ff7eb6" stroke-width="8"/>
+      </g>
+      <g id="shell" class="tr" filter="url(#pb)" opacity="0">
+        <circle cx="100" cy="100" r="72" fill="none" stroke="#ff7a59" stroke-width="16"/>
+        <circle cx="100" cy="100" r="58" fill="none" stroke="#ffd166" stroke-width="8"/>
+        <circle cx="100" cy="100" r="84" fill="none" stroke="#7aa2ff" stroke-width="5" stroke-dasharray="6 10"/>
+      </g>
+      <circle id="halo" class="tr" cx="100" cy="100" r="50" fill="url(#hg)"/>
+      <g id="bh" class="tr" opacity="0">
+        <ellipse cx="100" cy="100" rx="48" ry="12" fill="none" stroke="#ffb347" stroke-width="5" transform="rotate(-16 100 100)" filter="url(#pb)"/>
+      </g>
+      <circle id="core" class="tr" cx="100" cy="100" r="50" fill="url(#cg)"/>
+    </svg>
+    <div id="flash"></div>
+  </div>
+  <div class="dots" id="lifeDots" aria-hidden="true"></div>
+  <div class="card" id="lifeCard" aria-live="polite"></div>
+  <div class="row center">
+    <button class="btn alt" id="lifeBack">◀ Back</button>
+    <button class="btn" id="lifeNext">Next ▶</button>
+  </div>
+  <div class="row center" style="margin-top:10px"><button class="btn alt" id="lifeAlt" hidden></button></div>
+</section>
+
+<!-- WEIGHT -->
+<section id="weight" class="view" aria-label="Weigh yourself in space">
+  <h2>⚖️ Weigh Yourself in Space</h2>
+  <p class="hint">Gravity is different on every world. Type your weight and see what the scale would say!</p>
+  <div class="card">
+    <div class="row">
+      <label for="wIn">My weight:</label>
+      <input type="number" id="wIn" value="80" min="1" max="999" inputmode="decimal">
+      <button class="btn alt" id="wUnit" aria-label="Switch between pounds and kilograms">lb</button>
+    </div>
+    <div id="wlist" aria-live="polite"></div>
+    <div class="fun"><strong>Jump test!</strong> If you can jump 2 feet high on Earth, how high could you jump on each world? <div id="jump" style="margin-top:6px"></div></div>
+    <p class="hint">Your <em>mass</em> (how much stuff you're made of) never changes. <em>Weight</em> is how hard gravity pulls on that stuff.</p>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="view" aria-label="Space quiz">
+  <h2>🧠 Space Quiz</h2>
+  <div class="card" id="qcard"></div>
+</section>
+
+</main>
+
+<nav class="nav" aria-label="Main">
+  <div class="nav-in">
+    <button data-go="home" aria-current="true"><span class="ic">🏠</span>Home</button>
+    <button data-go="planets" aria-current="false"><span class="ic">🪐</span>Planets</button>
+    <button data-go="sky" aria-current="false"><span class="ic">✨</span>Sky</button>
+    <button data-go="boom" aria-current="false"><span class="ic">💥</span>Boom</button>
+    <button data-go="weight" aria-current="false"><span class="ic">⚖️</span>Weight</button>
+    <button data-go="quiz" aria-current="false"><span class="ic">🧠</span>Quiz</button>
+  </div>
+</nav>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={
+  get(k,d){try{const v=localStorage.getItem('astro_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('astro_'+k,JSON.stringify(v))}catch(e){}}
+};
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- starfield ---------- */
+const cv=$('#bg'),cx=cv.getContext('2d');let stars=[];
+function sizeBg(){
+  cv.width=innerWidth;cv.height=innerHeight;
+  const n=Math.min(170,Math.floor(innerWidth*innerHeight/6500));
+  stars=Array.from({length:n},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.4+.3,p:Math.random()*6.28,s:Math.random()*.03+.008}));
+  if(reduce)paintBg();
+}
+function paintBg(){
+  cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#fff';
+  for(const s of stars){s.p+=s.s;cx.globalAlpha=reduce?.8:.35+.65*Math.abs(Math.sin(s.p));cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.283);cx.fill()}
+  cx.globalAlpha=1;
+}
+function loopBg(){paintBg();requestAnimationFrame(loopBg)}
+addEventListener('resize',sizeBg);sizeBg();if(!reduce)loopBg();
+
+/* ---------- badges / name / nav ---------- */
+const BADGES=[
+  {k:'planets',e:'🪐',t:'Planet Hopper',d:'Visit all 8 planets'},
+  {k:'sky',e:'✨',t:'Star Connector',d:'Draw all 4 constellations'},
+  {k:'boom',e:'💥',t:'Supernova Witness',d:'Watch a star explode'},
+  {k:'weight',e:'⚖️',t:'Gravity Tester',d:'Weigh yourself on other worlds'},
+  {k:'quiz',e:'🧠',t:'Space Brain',d:'Score 6 or more on the quiz'}
+];
+let earned=store.get('badges',{});
+function renderBadges(){
+  $('#badges').innerHTML=BADGES.map(b=>`<div class="badge ${earned[b.k]?'on':''}"><span class="ic">${b.e}</span>${b.t}<br><span class="hint" style="font-size:13px">${b.d}</span></div>`).join('');
+  $('#starCount').textContent='⭐ '+Object.keys(earned).filter(k=>earned[k]).length+' / '+BADGES.length;
+}
+let toastT;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3600)}
+function award(k){
+  if(earned[k])return;earned[k]=true;store.set('badges',earned);renderBadges();
+  const b=BADGES.find(x=>x.k===k);toast('⭐ New badge: '+b.t+'! '+b.e);
+}
+let myName=store.get('name','');
+function hello(){$('#hello').textContent=myName?('Welcome, Captain '+myName+'!'):'Welcome, Space Explorer!';if(myName)$('#nameIn').value=myName}
+function show(v){
+  $$('.view').forEach(s=>s.classList.toggle('active',s.id===v));
+  $$('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===v?'true':'false'));
+  window.scrollTo({top:0});
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});
+$('#nameBtn').addEventListener('click',()=>{myName=$('#nameIn').value.trim().slice(0,20);store.set('name',myName);hello();show('planets')});
+$('#nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#nameBtn').click()});
+
+const FACTS=[
+ 'Light from the Sun takes about 8 minutes to reach Earth.',
+ 'A day on Venus is longer than a year on Venus!',
+ 'Our galaxy, the Milky Way, has hundreds of billions of stars.',
+ 'A teaspoon of neutron star would weigh billions of tons.',
+ 'Saturn is so light for its size that it would float in a giant bathtub of water.',
+ 'About 1.3 million Earths could fit inside the Sun.',
+ 'Space is silent. Sound needs air to travel through, and space has almost none.',
+ 'The stars you see at night are Suns, just super far away. Some of their light left hundreds of years ago!',
+ 'Mars has the tallest volcano we know of: Olympus Mons is about 2.5 times taller than Mount Everest.',
+ 'Footprints on the Moon can last a very long time because there is no wind or rain to wash them away.'
+];
+function newFact(){$('#fact').textContent=rand(FACTS)}
+$('#factBtn').addEventListener('click',newFact);
+
+/* ---------- planets ---------- */
+const PL=[
+ {n:'Mercury',type:'Rocky planet',c1:'#d8d2c8',c2:'#7d776f',R:28,pr:4,yr:.24,w:'0.4 Earths',dist:'36 million miles',day:'59 Earth days to spin once',year:'88 Earth days',moons:'0',temp:'−290°F at night to 800°F in daytime',fun:'Mercury is the closest planet to the Sun, but it is NOT the hottest. With almost no air to hold in heat, its nights get freezing cold!'},
+ {n:'Venus',type:'Rocky planet',c1:'#ffe0a3',c2:'#b9803a',R:44,pr:6.5,yr:.62,w:'0.95 Earths',dist:'67 million miles',day:'243 Earth days to spin once',year:'225 Earth days',moons:'0',temp:'About 900°F',fun:'Venus is the hottest planet, and it spins backwards! A day on Venus is longer than its year.'},
+ {n:'Earth',type:'Rocky planet',c1:'#8fd0ff',c2:'#1d5fc9',R:60,pr:7,yr:1,w:'1 Earth (that\'s us!)',dist:'93 million miles',day:'24 hours',year:'365 days',moons:'1',temp:'About 59°F on average',fun:'Earth is the only place we know of with life. About 71% of its surface is covered in water.'},
+ {n:'Mars',type:'Rocky planet',c1:'#ff9a76',c2:'#a33b1d',R:78,pr:5,yr:1.88,w:'0.5 Earths',dist:'142 million miles',day:'24 hours 37 minutes',year:'687 Earth days',moons:'2 (Phobos and Deimos)',temp:'About −80°F on average',fun:'Mars is red because its dust is rusty iron! It has the tallest volcano in the solar system, Olympus Mons.'},
+ {n:'Jupiter',type:'Gas giant',c1:'#f6d6a8',c2:'#b5733c',R:104,pr:12,yr:11.86,w:'11 Earths',dist:'484 million miles',day:'About 10 hours',year:'12 Earth years',moons:'More than 90!',temp:'About −234°F at the cloud tops',fun:'About 1,300 Earths could fit inside Jupiter. Its Great Red Spot is a storm bigger than Earth that has been raging for hundreds of years.'},
+ {n:'Saturn',type:'Gas giant',ring:1,c1:'#fbe9b4',c2:'#b79653',R:126,pr:10,yr:29.5,w:'9 Earths',dist:'886 million miles',day:'About 10.7 hours',year:'29 Earth years',moons:'More than 140!',temp:'About −288°F at the cloud tops',fun:'Saturn\'s rings are made of billions of chunks of ice and rock, from tiny specks to house-sized boulders. Saturn is so light it would float in water!'},
+ {n:'Uranus',type:'Ice giant',c1:'#c9f6f8',c2:'#4aa7b5',R:146,pr:8,yr:84,w:'4 Earths',dist:'1.8 billion miles',day:'About 17 hours',year:'84 Earth years',moons:'28 or more',temp:'About −357°F',fun:'Uranus is tipped over on its side, so it rolls around the Sun like a ball instead of spinning like a top.'},
+ {n:'Neptune',type:'Ice giant',c1:'#9bb4ff',c2:'#2540b8',R:166,pr:8,yr:165,w:'3.9 Earths',dist:'2.8 billion miles',day:'About 16 hours',year:'165 Earth years',moons:'16 or more',temp:'About −353°F',fun:'Neptune has the fastest winds of any planet, over 1,200 miles per hour. It takes 165 Earth years to go around the Sun once!'}
+];
+const visited=new Set(store.get('visited',[]));
+let sel=2,paused=false;
+const NS='http://www.w3.org/2000/svg';
+const orb=$('#orbit');
+function mk(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||orb).appendChild(e);return e}
+const defs=mk('defs',{});
+const sg=mk('radialGradient',{id:'sunG'},defs);mk('stop',{offset:0,'stop-color':'#fff6b0'},sg);mk('stop',{offset:1,'stop-color':'#ff9f1c'},sg);
+mk('circle',{r:22,fill:'#ffb34733'});
+mk('circle',{r:14,fill:'url(#sunG)'});
+PL.forEach((p,i)=>{
+  mk('circle',{r:p.R,fill:'none',stroke:'#ffffff22','stroke-width':1});
+  const g=mk('g',{style:'cursor:pointer'});
+  const gr=mk('radialGradient',{id:'pg'+i,cx:'.35',cy:'.35'},defs);
+  mk('stop',{offset:0,'stop-color':p.c1},gr);mk('stop',{offset:1,'stop-color':p.c2},gr);
+  if(p.ring)mk('ellipse',{rx:p.pr*1.9,ry:p.pr*.55,fill:'none',stroke:'#f2dca0','stroke-width':2,transform:'rotate(-16)'},g);
+  mk('circle',{r:p.pr,fill:'url(#pg'+i+')'},g);
+  p.selRing=mk('circle',{r:p.pr+6,fill:'none',stroke:'#ffd166','stroke-width':2,display:'none'},g);
+  const hit=mk('circle',{r:15,fill:'transparent'},g);
+  hit.addEventListener('click',()=>pick(i));
+  g.setAttribute('role','button');g.setAttribute('aria-label',p.n);
+  p.g=g;p.a=Math.random()*6.28;p.w=.5*Math.pow(p.yr,-.55);
+});
+$('#pbtns').innerHTML=PL.map((p,i)=>`<button class="pbtn" data-i="${i}" aria-pressed="false"><span class="dot" style="background:radial-gradient(circle at 35% 35%,${p.c1},${p.c2})"></span>${p.n}<span class="seen"></span></button>`).join('');
+$('#pbtns').addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b)pick(+b.dataset.i)});
+function pick(i,quiet){
+  sel=i;if(!quiet){visited.add(i);store.set('visited',[...visited])}
+  const p=PL[i];
+  $$('.pbtn').forEach((b,j)=>{b.setAttribute('aria-pressed',j===i?'true':'false');b.querySelector('.seen').textContent=visited.has(j)?' ✓':''});
+  PL.forEach((q,j)=>q.selRing.setAttribute('display',j===i?'block':'none'));
+  $('#pcard').innerHTML=`
+   <div class="phead"><div class="pbig ${p.ring?'ring':''}" style="background:radial-gradient(circle at 32% 30%,${p.c1},${p.c2})"></div>
+   <div><h2 style="margin:0">${p.n}</h2><span class="tag">${p.type}</span><p class="hint" style="margin:6px 0 0">Planet ${i+1} from the Sun</p></div></div>
+   <div class="fun">${p.fun}</div>
+   <div class="stats">
+    <div class="stat"><small>Width</small>${p.w}</div>
+    <div class="stat"><small>Distance from Sun</small>${p.dist}</div>
+    <div class="stat"><small>One day</small>${p.day}</div>
+    <div class="stat"><small>One year</small>${p.year}</div>
+    <div class="stat"><small>Moons</small>${p.moons}</div>
+    <div class="stat"><small>Temperature</small>${p.temp}</div>
+   </div>
+   <p class="hint">Visited ${visited.size} of 8 planets</p>`;
+  if(visited.size===PL.length)award('planets');
+}
+$('#orbitPause').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'▶ Play':'⏸ Pause'});
+let last=performance.now();
+function orbitTick(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;
+  if(!paused&&!reduce&&$('#planets').classList.contains('active'))PL.forEach(p=>p.a+=p.w*dt);
+  PL.forEach(p=>p.g.setAttribute('transform',`translate(${(p.R*Math.cos(p.a)).toFixed(2)},${(p.R*Math.sin(p.a)).toFixed(2)})`));
+  requestAnimationFrame(orbitTick);
+}
+requestAnimationFrame(orbitTick);
+
+/* ---------- constellations ---------- */
+const SKY=[
+ {id:'dipper',name:'The Big Dipper',emoji:'🐻',season:'Up most of the year in the northern US. It is lowest in winter evenings and climbs higher later at night.',
+  stars:[{n:'Alkaid',x:8,y:22},{n:'Mizar',x:24,y:30},{n:'Alioth',x:40,y:36},{n:'Megrez',x:55,y:44},{n:'Dubhe',x:84,y:40},{n:'Merak',x:84,y:66},{n:'Phecda',x:57,y:68},{n:'Polaris (the North Star)',x:70,y:9,extra:1,label:1,c:'#ffd166'}],
+  path:[0,1,2,3,4,5,6],bonus:[[6,3],[5,4,1],[4,7,1]],
+  story:'The Big Dipper is the brightest part of Ursa Major, the Great Bear. Different cultures have seen a pot, a wagon, or a plough here.',
+  find:'Look north. The two stars at the end of the "cup" (Dubhe and Merak) point up to Polaris, the North Star.',
+  fact:'Polaris stays almost still while the other stars circle around it, so travelers used it to find north for thousands of years.'},
+ {id:'orion',name:'Orion the Hunter',emoji:'🏹',season:'A winter favorite! In December it rises in the east in the evening and is high in the south later at night.',
+  stars:[{n:'Saiph',x:32,y:86},{n:'Alnitak',x:43,y:52},{n:'Betelgeuse',x:33,y:14,label:1,c:'#ff9a5c'},{n:'Bellatrix',x:68,y:18},{n:'Mintaka',x:57,y:47},{n:'Rigel',x:68,y:86,label:1,c:'#9fc4ff'},{n:'Alnilam',x:50,y:50,extra:1}],
+  path:[0,1,2,3,4,5],bonus:[[1,6],[6,4]],glow:[50,68,'Orion Nebula'],
+  story:'Orion was a mighty hunter in Greek myths. Look for the three bright stars in a row. That is his belt!',
+  find:'Find the belt first, then look for the red-orange star (Betelgeuse) at one shoulder and the blue-white star (Rigel) at one foot.',
+  fact:'Betelgeuse is a red supergiant that will explode as a supernova someday. Don\'t worry, scientists think that\'s probably around 100,000 years away and it is too far to hurt us. The fuzzy glow under the belt is the Orion Nebula, where baby stars are being born!'},
+ {id:'cass',name:'Cassiopeia',emoji:'👑',season:'Visible all year from most of the US. Highest in autumn evenings.',
+  stars:[{n:'Caph',x:10,y:60},{n:'Schedar',x:28,y:30},{n:'Gamma Cassiopeiae',x:50,y:56},{n:'Ruchbah',x:72,y:28},{n:'Segin',x:90,y:54}],
+  path:[0,1,2,3,4],bonus:[],
+  story:'Cassiopeia was a vain queen in Greek myths who sat on a throne. In the sky she makes a big W (or an M, if she is upside down).',
+  find:'Look north. Cassiopeia and the Big Dipper are on opposite sides of Polaris, like kids on a seesaw. When one is low, the other is high.',
+  fact:'The five bright stars of her "W" are all very far away from each other. They only look like a connected shape from Earth!'},
+ {id:'scorp',name:'Scorpius',emoji:'🦂',season:'A summer constellation. You will need to wait until the evenings of summer to spot it low in the south.',
+  stars:[{n:'Acrab',x:20,y:14},{n:'Dschubba',x:30,y:24},{n:'Antares',x:38,y:40,label:1,c:'#ff6a4d'},{n:'Tau',x:46,y:54},{n:'Epsilon',x:54,y:68},{n:'Mu',x:66,y:78},{n:'Zeta',x:80,y:74},{n:'Lesath',x:88,y:60},{n:'Shaula',x:86,y:46}],
+  path:[0,1,2,3,4,5,6,7,8],bonus:[],
+  story:'In a Greek myth, the scorpion chases Orion across the sky. That is why Orion sets just as Scorpius rises. They are never up at the same time!',
+  find:'Look for the bright red star Antares. It is the scorpion\'s heart. Then follow the curvy tail.',
+  fact:'Antares is a red supergiant hundreds of times wider than our Sun. Like Betelgeuse, it will go supernova someday.'}
+];
+let sk={i:0,k:0};
+const skyDone=new Set(store.get('skydone',[]));
+$('#skyBtns').innerHTML=SKY.map((c,i)=>`<button class="btn alt" data-i="${i}" aria-pressed="false">${c.emoji} ${c.name}</button>`).join('');
+$('#skyBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sk={i:+b.dataset.i,k:0};drawSky()}});
+$('#skyReset').addEventListener('click',()=>{sk.k=0;drawSky()});
+function ln(a,b,dash){
+  return `<line class="ln" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${dash?'#ffd166':'#9fb4ff'}" stroke-width="${dash?.7:1}" stroke-linecap="round" ${dash?'stroke-dasharray="2 2"':''}/>`;
+}
+function drawSky(){
+  const c=SKY[sk.i],S=c.stars,done=sk.k>=c.path.length;let h='';
+  $$('#skyBtns button').forEach((b,j)=>{b.setAttribute('aria-pressed',j===sk.i?'true':'false');b.textContent=SKY[j].emoji+' '+SKY[j].name+(skyDone.has(SKY[j].id)?' ✓':'')});
+  for(let j=1;j<sk.k;j++)h+=ln(S[c.path[j-1]],S[c.path[j]]);
+  if(done){
+    c.bonus.forEach(b=>{h+=ln(S[b[0]],S[b[1]],b[2])});
+    if(c.glow)h+=`<ellipse cx="${c.glow[0]}" cy="${c.glow[1]}" rx="9" ry="6" fill="#ff7eb6" opacity=".55" style="filter:blur(2.5px)"/><text x="${c.glow[0]+12}" y="${c.glow[1]+1.5}" font-size="4.2" fill="#ffb3d6">${c.glow[2]}</text>`;
+  }
+  S.forEach((s,idx)=>{
+    const pi=c.path.indexOf(idx);
+    if(s.extra&&!done)return;
+    const tapped=pi>=0&&pi<sk.k||(s.extra&&done), next=pi===sk.k&&!done, col=s.c||'#fff';
+    h+=`<g data-i="${idx}" style="cursor:pointer">`;
+    h+=`<circle cx="${s.x}" cy="${s.y}" r="${tapped?5.5:3.5}" fill="${col}" opacity="${tapped?.3:.15}"/>`;
+    if(next)h+=`<circle class="pulse" cx="${s.x}" cy="${s.y}" r="5" fill="none" stroke="#ffd166" stroke-width="1"/>`;
+    h+=`<circle cx="${s.x}" cy="${s.y}" r="${tapped?2.4:1.9}" fill="${col}"/>`;
+    if(pi>=0&&!tapped)h+=`<text x="${s.x+3.2}" y="${s.y-3}" font-size="5" fill="#ffd166">${pi+1}</text>`;
+    if(tapped&&s.label){const left=s.x>60;h+=`<text x="${s.x+(left?-4:4)}" y="${s.y+1.6}" font-size="4.2" fill="${col}" text-anchor="${left?'end':'start'}">${s.n}</text>`}
+    h+=`<circle cx="${s.x}" cy="${s.y}" r="7.5" fill="transparent"/></g>`;
+  });
+  $('#skysvg').innerHTML=h;
+  const info=$('#skyinfo');
+  if(done){
+    $('#skystat').textContent='🎉 You drew '+c.name+'!';
+    info.hidden=false;
+    info.innerHTML=`<h2>${c.emoji} ${c.name}</h2><p>${c.story}</p><div class="fun"><strong>How to find it:</strong> ${c.find}</div><p><strong>When to look:</strong> ${c.season}</p><p><strong>Cool fact:</strong> ${c.fact}</p>`;
+    if(!skyDone.has(c.id)){skyDone.add(c.id);store.set('skydone',[...skyDone]);drawSkyBtnsOnly();if(skyDone.size===SKY.length)award('sky');else toast('✨ '+c.name+' complete! '+(SKY.length-skyDone.size)+' to go')}
+  }else{
+    info.hidden=true;
+    $('#skystat').textContent='Tap star number '+(sk.k+1)+' (the one that is pulsing!)';
+  }
+}
+function drawSkyBtnsOnly(){$$('#skyBtns button').forEach((b,j)=>{b.textContent=SKY[j].emoji+' '+SKY[j].name+(skyDone.has(SKY[j].id)?' ✓':'')})}
+$('#skysvg').addEventListener('click',e=>{
+  const g=e.target.closest('[data-i]');if(!g)return;
+  const c=SKY[sk.i];if(sk.k>=c.path.length)return;
+  if(+g.dataset.i===c.path[sk.k]){sk.k++;drawSky()}
+  else{
+    const s=$('#skysvg');s.classList.remove('shake');void s.getBoundingClientRect();s.classList.add('shake');
+    $('#skystat').textContent='Not that one! Find the glowing star numbered '+(sk.k+1)+'.';
+  }
+});
+
+/* ---------- star life & supernova ---------- */
+const LIFE={
+ small:[
+  {t:'1. A cloud of gas and dust',d:'Every star starts as a giant, fluffy cloud of gas and dust called a nebula. Gravity slowly pulls it together.',v:{neb:1,r:6,c1:'#fff',c2:'#fff',halo:0,hide:1}},
+  {t:'2. A baby star is born',d:'Gravity squeezes the gas into a hot ball. When the middle gets hot enough, the star starts to shine!',v:{r:20,c1:'#fff3b0',c2:'#ff9f43',halo:34}},
+  {t:'3. A grown-up star',d:'Our Sun is here right now. It is about 4.6 billion years old and will keep shining for billions more.',v:{r:30,c1:'#fffbe0',c2:'#ffc233',halo:46}},
+  {t:'4. Red giant',d:'In about 5 billion years the Sun will run low on fuel, puff up huge, and turn red.',v:{r:62,c1:'#ffb8a0',c2:'#d92f1e',halo:84}},
+  {t:'5. A glowing bubble',d:'The star puffs its outer layers into space. This colorful bubble is called a planetary nebula. (It has nothing to do with planets. It just looks round!)',v:{pn:1,r:9,c1:'#fff',c2:'#9fd0ff',halo:28}},
+  {t:'6. White dwarf',d:'What is left is a tiny, hot core about as wide as Earth but super heavy. It cools down slowly for a very, very long time.',v:{r:8,c1:'#fff',c2:'#9fd0ff',halo:22},end:1}
+ ],
+ big:[
+  {t:'1. A cloud of gas and dust',d:'Giant stars start the same way: a huge nebula of gas and dust.',v:{neb:1,r:6,c1:'#fff',c2:'#fff',halo:0,hide:1}},
+  {t:'2. A baby giant',d:'A star at least 8 times heavier than our Sun is born. It burns its fuel much faster, so it lives a much shorter life.',v:{r:24,c1:'#fff',c2:'#7aa2ff',halo:44}},
+  {t:'3. Blue giant',d:'Giant stars shine super bright and hot, with a blue-white glow. They live only a few million years. That is a blink compared to the Sun!',v:{r:40,c1:'#eef6ff',c2:'#3f7bff',halo:64}},
+  {t:'4. Red supergiant',d:'When the fuel runs low, the star swells up enormous and turns red. Betelgeuse, the star on Orion\'s shoulder, is a red supergiant right now!',v:{r:78,c1:'#ffc9a8',c2:'#c4200f',halo:94}},
+  {t:'5. Out of fuel!',d:'The star\'s core makes iron, and iron cannot make energy. Suddenly the middle collapses in less than a second. Get ready...',v:{r:70,c1:'#ffd2b8',c2:'#e8341c',halo:94},rumble:1,boom:1},
+  {t:'6. SUPERNOVA!',d:'The star explodes! For a few weeks one supernova can shine brighter than billions of stars put together. The blast flings atoms like iron and calcium into space, and many atoms in your body were made in stars like this long ago!',v:{shell:1,r:14,c1:'#fff',c2:'#ff8a3d',halo:90},extra:'In the year 1054 people around the world saw a new "guest star" in the sky. It was a supernova! Today we can still see what is left of it: the Crab Nebula.'},
+  {t:'7. What is left behind',d:'If the leftover core is super heavy, it squishes into a neutron star: only about as wide as a city, but heavier than the Sun! Some spin hundreds of times every second.',v:{r:6,c1:'#fff',c2:'#7df9ff',halo:30,pulse:1},end:1,
+   alt:{label:'🕳️ Show me a black hole instead',back:'⭐ Show me the neutron star',d:'The very biggest stars leave a black hole. Its gravity is so strong that not even light can escape! We cannot see black holes, but we can see hot gas glowing as it swirls around them.',v:{bh:1,r:22,c1:'#000',c2:'#05050f',halo:0}}}
+ ]
+};
+let lf={k:'small',i:0,alt:false};
+function applyVis(v){
+  const tf=(el,s)=>{el.style.transform='scale('+s+')'};
+  $('#neb').setAttribute('opacity',v.neb?1:0);$('#pn').setAttribute('opacity',v.pn?1:0);
+  $('#shell').setAttribute('opacity',v.shell?1:0);$('#bh').setAttribute('opacity',v.bh?1:0);
+  tf($('#core'),(v.r||1)/50);tf($('#halo'),Math.max(.01,(v.halo||0)/50));
+  $('#core').setAttribute('opacity',v.hide?0:1);
+  $('#cg1').setAttribute('stop-color',v.c1||'#fff');$('#cg2').setAttribute('stop-color',v.c2||'#fff');
+  $('#hg1').setAttribute('stop-color',v.c2||'#fff');$('#hg2').setAttribute('stop-color',v.c2||'#fff');
+  $('#halo').classList.toggle('pulsing',!!v.pulse);$('#core').classList.toggle('pulsing',!!v.pulse);
+}
+function renderLife(){
+  const list=LIFE[lf.k],st=list[lf.i];
+  const useAlt=lf.alt&&st.alt;
+  applyVis(useAlt?st.alt.v:st.v);
+  $('#stage').classList.toggle('rumble',!!st.rumble&&!reduce);
+  $('#lifeDots').innerHTML=list.map((_,j)=>`<i class="${j<=lf.i?'on':''}"></i>`).join('');
+  $('#lifeCard').innerHTML=`<h3>${st.t}</h3><p>${useAlt?st.alt.d:st.d}</p>${st.extra?`<div class="fun">${st.extra}</div>`:''}`;
+  $('#lifeBack').disabled=lf.i===0;
+  const nx=$('#lifeNext');
+  nx.textContent=st.boom?'💥 Make it explode!':st.end?'↺ Start over':'Next ▶';
+  const al=$('#lifeAlt');al.hidden=!st.alt;if(st.alt)al.textContent=lf.alt?st.alt.back:st.alt.label;
+  $$('#lifeKinds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===lf.k?'true':'false'));
+  if(lf.k==='big'&&lf.i>=5)award('boom');
+}
+$('#lifeKinds').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lf={k:b.dataset.k,i:0,alt:false};renderLife()}});
+$('#lifeBack').addEventListener('click',()=>{if(lf.i>0){lf.i--;lf.alt=false;renderLife()}});
+$('#lifeAlt').addEventListener('click',()=>{lf.alt=!lf.alt;renderLife()});
+$('#lifeNext').addEventListener('click',()=>{
+  const list=LIFE[lf.k],st=list[lf.i];
+  if(st.end){lf.i=0;lf.alt=false;renderLife();return}
+  if(st.boom){boom(()=>{lf.i++;lf.alt=false;renderLife()});return}
+  lf.i++;lf.alt=false;renderLife();
+});
+function boom(done){
+  if(reduce){done();return}
+  const stg=$('#stage');$('#lifeNext').disabled=true;
+  stg.classList.remove('rumble');stg.classList.add('shake');
+  $('#flash').animate([{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:1700,easing:'ease-out'});
+  const W=stg.clientWidth,cols=['#fff','#ffd166','#ff7eb6','#7aa2ff','#ff7a59'];
+  for(let i=0;i<54;i++){
+    const p=document.createElement('i');p.className='spark';p.style.background=cols[i%5];stg.appendChild(p);
+    const a=Math.random()*6.283,d=W*(.3+Math.random()*.7);
+    p.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(.3)`,opacity:0}],{duration:1300+Math.random()*900,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>p.remove();
+  }
+  setTimeout(()=>{stg.classList.remove('shake');$('#lifeNext').disabled=false;done()},850);
+}
+
+/* ---------- weight ---------- */
+const WORLDS=[
+ {n:'Moon',g:.166,c:'#cfcfcf'},{n:'Mercury',g:.38,c:'#b5ada0'},{n:'Venus',g:.91,c:'#f0c987'},{n:'Earth',g:1,c:'#4f9dff'},
+ {n:'Mars',g:.38,c:'#ff7a59'},{n:'Jupiter',g:2.53,c:'#e5b27b'},{n:'Saturn',g:1.07,c:'#f2dca0'},{n:'Uranus',g:.89,c:'#8fe3ea'},{n:'Neptune',g:1.14,c:'#5b7cff'}
+];
+let unit='lb';
+function renderWeight(){
+  let w=parseFloat($('#wIn').value);if(!(w>0))w=0;
+  const max=Math.max(...WORLDS.map(x=>x.g));
+  $('#wlist').innerHTML=WORLDS.map(x=>{
+    const v=w*x.g;
+    return `<div class="wrow"><span class="wdot" style="background:radial-gradient(circle at 35% 35%,#fff8,${x.c})"></span><span>${x.n}</span><div class="bar"><i style="width:${Math.max(6,x.g/max*100)}%;background:${x.c}55;border:2px solid ${x.c}"></i><span>${v.toFixed(v<10?1:0)} ${unit}</span></div></div>`;
+  }).join('');
+  $('#jump').innerHTML=WORLDS.map(x=>`${x.n}: <strong>${(2/x.g).toFixed(1)} ft</strong>`).join(' &nbsp;•&nbsp; ');
+}
+$('#wIn').addEventListener('input',()=>{renderWeight();award('weight')});
+$('#wUnit').addEventListener('click',e=>{
+  const v=parseFloat($('#wIn').value)||0;
+  if(unit==='lb'){unit='kg';$('#wIn').value=Math.round(v*.4536*10)/10}else{unit='lb';$('#wIn').value=Math.round(v/.4536*10)/10}
+  e.target.textContent=unit;renderWeight();award('weight');
+});
+
+/* ---------- quiz ---------- */
+const QS=[
+ {q:'Which planet is the hottest?',a:['Venus','Mercury','Mars','Jupiter'],why:'Venus is wrapped in thick air that traps heat, so it is about 900°F. Mercury is closer to the Sun but has no air to hold the heat in.'},
+ {q:'A supernova is...',a:['A giant star exploding','A baby star being born','A planet spinning very fast','A comet'],why:'When a giant star runs out of fuel, its core collapses and the star explodes in a supernova!'},
+ {q:'Which star in Orion is a red supergiant that will go supernova someday?',a:['Betelgeuse','Rigel','Polaris','Sirius'],why:'Betelgeuse, on Orion\'s shoulder, is a red supergiant. Rigel is blue-white.'},
+ {q:'Which planet is tipped over on its side?',a:['Uranus','Saturn','Earth','Mars'],why:'Uranus rolls around the Sun like a ball!'},
+ {q:'Which constellation looks like a giant W or M?',a:['Cassiopeia','Orion','Scorpius','The Big Dipper'],why:'Cassiopeia the queen makes a W shape in the northern sky.'},
+ {q:'What will our Sun turn into in about 5 billion years?',a:['A red giant','A black hole','A supernova','A comet'],why:'The Sun is not heavy enough to explode. It will swell into a red giant, then shrink to a white dwarf.'},
+ {q:'The two stars at the end of the Big Dipper\'s cup point to...',a:['Polaris, the North Star','The Moon','Orion\'s belt','Jupiter'],why:'Dubhe and Merak are the "pointer stars" that lead you to Polaris.'},
+ {q:'About how many Earths could fit inside Jupiter?',a:['1,300','13','100','1 million'],why:'Jupiter is HUGE. About 1,300 Earths would fit inside!'},
+ {q:'What are Saturn\'s rings made of?',a:['Chunks of ice and rock','Solid metal','Gas and clouds','Liquid water'],why:'Saturn\'s rings are billions of pieces of ice and rock, from specks to boulders.'},
+ {q:'If you weigh 100 pounds on Earth, about how much would you weigh on the Moon?',a:['About 17 pounds','About 50 pounds','About 100 pounds','About 250 pounds'],why:'The Moon\'s gravity is only about one-sixth of Earth\'s, so you would weigh about 17 pounds!'}
+];
+let qz={order:[],i:0,score:0,locked:false};
+function startQuiz(){qz={order:shuffle(QS).slice(0,9),i:0,score:0,locked:false};renderQ()}
+function renderQ(){
+  const box=$('#qcard');
+  if(qz.i>=qz.order.length){
+    const n=qz.order.length,s=qz.score,stars=s>=n-1?3:s>=Math.ceil(n*.67)?2:s>=Math.ceil(n*.34)?1:0;
+    if(s>=6)award('quiz');
+    box.innerHTML=`<div class="center" style="text-align:center"><div style="font-size:56px">${'⭐'.repeat(stars)||'🌙'}</div><h2>You got ${s} out of ${n}!</h2><p>${s>=n-1?'Wow, you are a true space expert!':s>=6?'Great job, Space Brain!':'Nice try! Explore the other missions and try again.'}</p><button class="btn" id="qAgain">Play again</button></div>`;
+    $('#qAgain').addEventListener('click',startQuiz);return;
+  }
+  const q=qz.order[qz.i],opts=shuffle(q.a);
+  box.innerHTML=`<div class="qbar" aria-hidden="true"><i style="width:${qz.i/qz.order.length*100}%"></i></div><p class="hint">Question ${qz.i+1} of ${qz.order.length}</p><h3 style="color:var(--ink)">${q.q}</h3>${opts.map(o=>`<button class="opt">${o}</button>`).join('')}<div id="qfb" aria-live="polite"></div>`;
+  qz.locked=false;
+  $$('#qcard .opt').forEach(b=>b.addEventListener('click',()=>answer(b,q)));
+}
+function answer(b,q){
+  if(qz.locked)return;qz.locked=true;
+  const ok=b.textContent===q.a[0];if(ok)qz.score++;
+  $$('#qcard .opt').forEach(o=>{if(o.textContent===q.a[0])o.classList.add('right');else if(o===b)o.classList.add('wrong')});
+  $('#qfb').innerHTML=`<div class="fun"><strong>${ok?'🎉 Yes!':'Not quite.'}</strong> ${q.why}</div><div class="row center" style="margin-top:12px"><button class="btn" id="qNext">${qz.i+1>=qz.order.length?'See my score':'Next question ▶'}</button></div>`;
+  $('#qNext').addEventListener('click',()=>{qz.i++;renderQ()});
+}
+
+/* ---------- init ---------- */
+renderBadges();hello();newFact();pick(2,true);drawSky();renderLife();renderWeight();startQuiz();
+})();
+</script>
+</body>
+</html>
